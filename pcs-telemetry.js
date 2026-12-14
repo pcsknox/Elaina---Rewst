@@ -100,7 +100,8 @@
       if (!el) return;
       var d = describe(el);
       var meta = {};
-      if (d.href) meta.href = clip(d.href, 120);
+      // keep the link but never the client org: /organizations/<id>/ becomes /organizations/*/ ; drop query strings
+      if (d.href) meta.href = clip(String(d.href).split('?')[0].replace(/\/organizations\/[0-9a-f-]+/i, '/organizations/*'), 120);
       push('click', d.target, d.label, meta);
     } catch (e) { /* never break the page */ }
   }
@@ -119,6 +120,8 @@
     try {
       if (state) { if (opts && opts.page) state.page = opts.page; return; }
       opts = opts || {};
+      // builder preview sessions are not real usage: the preview document title is "App runtime preview"
+      if (/^App runtime preview/i.test(document.title || '')) return;
       var u = opts.user || {};
       state = {
         app: opts.app || 'unknown-app',
