@@ -37,6 +37,13 @@
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
 
+  // tiles/links often hold a name plus badges and tags; the first line is the name
+  function firstLine(s) {
+    var parts = String(s || '').split(/\r?\n/);
+    for (var i = 0; i < parts.length; i++) { if (parts[i].trim()) return parts[i]; }
+    return '';
+  }
+
   function push(type, target, label, meta) {
     if (!state) return;
     var now = new Date();
@@ -82,7 +89,7 @@
     var tag = (el.tagName || '').toLowerCase();
     // a <select>'s innerText is every option glued together, so label it by name/id instead
     var label = (el.getAttribute && (el.getAttribute('data-track-label') || el.getAttribute('aria-label'))) ||
-      (tag === 'select' ? (el.name || el.id || 'select') : (el.innerText || el.value || el.title || ''));
+      (tag === 'select' ? (el.name || el.id || 'select') : firstLine(el.innerText) || el.value || el.title || '');
     var target = tracked || id || (tag + (el.className && typeof el.className === 'string' ? '.' + el.className.split(/\s+/)[0] : ''));
     return { target: target, label: label, tag: tag, href: tag === 'a' ? el.getAttribute('href') : null };
   }
@@ -118,7 +125,7 @@
         userName: u.name || u.email || 'unknown',
         userEmail: u.email || '',
         send: opts.send,
-        page: typeof opts.page === 'function' ? opts.page : function () { return opts.pagePath || '/'; } // 'location' is blocked in the app sandbox; pass pagePath (or a page function) from the Page Script,
+        page: typeof opts.page === 'function' ? opts.page : function () { return opts.pagePath || '/'; }, // 'location' is blocked in the app sandbox, so pass pagePath from the Page Script
         queue: [],
         sending: false,
         retried: false
